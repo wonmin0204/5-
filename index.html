@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반모아 - 우리 반의 모든 정보를 한곳에</title>
+  <style>
+    :root {
+      --주색상: #2563eb;
+      --주색상-밝음: #3b82f6;
+      --주색상-연함: #eff6ff;
+      --배경색: #f8fafc;
+      --카드배경: #ffffff;
+      --글자색: #1e293b;
+      --보조글자색: #64748b;
+      --테두리: #e2e8f0;
+      --포인트-빨강: #ef4444;
+      --포인트-노랑: #f59e0b;
+      --포인트-초록: #10b981;
+      --그림자: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --주색상: #3b82f6;
+      --주색상-밝음: #60a5fa;
+      --주색상-연함: #1e3a8a;
+      --배경색: #0f172a;
+      --카드배경: #1e293b;
+      --글자색: #f8fafc;
+      --보조글자색: #94a3b8;
+      --테두리: #334155;
+      --그림자: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "맑은 고딕", sans-serif;
+    }
+
+    body {
+      background-color: var(--배경색);
+      color: var(--글자색);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* 측면 메뉴 */
+    .측면메뉴 {
+      width: 260px;
+      background-color: var(--카드배경);
+      border-right: 1px solid var(--테두리);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 12px;
+      flex-shrink: 0;
+    }
+
+    .로고-영역 {
+      padding: 10px 12px 20px 12px;
+      border-bottom: 1px solid var(--테두리);
+    }
+
+    .로고-제목 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--주색상);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .슬로건 {
+      font-size: 12px;
+      color: var(--보조글자색);
+      margin-top: 4px;
+    }
+
+    .메뉴-목록 {
+      list-style: none;
+      margin-top: 15px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .메뉴-항목 {
+      padding: 12px 16px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--보조글자색);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+
+    .메뉴-항목:hover, .메뉴-항목.활성화 {
+      background-color: var(--주색상-연함);
+      color: var(--주색상);
+    }
+
+    .하단-설정 {
+      border-top: 1px solid var(--테두리);
+      padding-top: 15px;
+    }
+
+    /* 메인 콘텐츠 */
+    .본문-영역 {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .상단-헤더 {
+      height: 64px;
+      background-color: var(--카드배경);
+      border-bottom: 1px solid var(--테두리);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .현재-화면-제목 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .헤더-우측-도구 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .버튼 {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      background-color: var(--주색상);
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .버튼:hover {
+      background-color: var(--주색상-밝음);
+    }
+
+    .버튼-테두리 {
+      background-color: transparent;
+      border: 1px solid var(--테두리);
+      color: var(--글자색);
+    }
+
+    .버튼-테두리:hover {
+      background-color: var(--주색상-연함);
+    }
+
+    .콘텐츠-본문 {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .화면 {
+      display: none;
+    }
+
+    .화면.활성화 {
+      display: block;
+    }
+
+    /* 대시보드 그리드 */
+    .그리드-레이아웃 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .카드 {
+      background-color: var(--카드배경);
+      border: 1px solid var(--테두리);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--그림자);
+    }
+
+    .카드-제목 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--주색상-연함);
+      padding-bottom: 8px;
+    }
+
+    .목록-항목 {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--테두리);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .목록-항목:last-child {
+      border-bottom: none;
+    }
+
+    .뱃지 {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .뱃지-빨강 { background-color: #fee2e2; color: var(--포인트-빨강); }
+    .뱃지-파랑 { background-color: var(--주색상-연함); color: var(--주색상); }
+    .뱃지-노랑 { background-color: #fef3c7; color: var(--포인트-노랑); }
+
+    /* 시간표 표 */
+    .시간표-테이블 {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .시간표-테이블 th, .시간표-테이블 td {
+      border: 1px solid var(--테두리);
+      padding: 12px 8px;
+      font-size: 14px;
+    }
+
+    .시간표-테이블 th {
+      background-color: var(--주색상-연함);
+      color: var(--주색상);
+      font-weight: 700;
+    }
+
+    .담당-교사 {
+      font-size: 11px;
+      color: var(--보조글자색);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* 채팅창 */
+    .대화방-컨테이너 {
+      display: flex;
+      flex-direction: column;
+      height: 550px;
+      background-color: var(--카드배경);
+      border: 1px solid var(--테두리);
+      border-radius: 12px;
+    }
+
+    .대화-내역 {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .말풍선 {
+      max-width: 70%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .말풍선-상대 {
+      background-color: var(--배경색);
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    .말풍선-나 {
+      background-color: var(--주색상);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    .대화-입력창 {
+      display: flex;
+      padding: 12px;
+      border-top: 1px solid var(--테두리);
+      gap: 8px;
+    }
+
+    .입력칸 {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--테두리);
+      border-radius: 6px;
+      background-color: var(--배경색);
+      color: var(--글자색);
+      outline: none;
+    }
+
+    /* 반응형 레이아웃 */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .측면메뉴 { width: 100%; height: auto; padding: 10px; }
+      .메뉴-목록 { display: flex; overflow-x: auto; padding-bottom: 5px; }
+      .메뉴-항목 { white-space: nowrap; font-size: 13px; padding: 8px 12px; }
+      .하단-설정 { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 측면 메뉴 -->
+  <aside class="측면메뉴">
+    <div>
+      <div class="로고-영역">
+        <div class="로고-제목">🏫 반모아</div>
+        <div class="슬로건">우리 반의 모든 정보를 한곳에</div>
+      </div>
+      <ul class="메뉴-목록">
+        <li class="메뉴-항목 활성화" onclick="화면전환('첫화면', this)">🏠 첫 화면</li>
+        <li class="메뉴-항목" onclick="화면전환('시간표화면', this)">📅 시간표</li>
+        <li class="메뉴-항목" onclick="화면전환('과제화면', this)">📝 과제</li>
+        <li class="메뉴-항목" onclick="화면전환('수행평가화면', this)">🎯 수행평가</li>
+        <li class="메뉴-항목" onclick="화면전환('급식화면', this)">🍱 급식 정보</li>
+        <li class="메뉴-항목" onclick="화면전환('생일화면', this)">🎂 생일 달력</li>
+        <li class="메뉴-항목" onclick="화면전환('공지화면', this)">📢 학급 공지</li>
+        <li class="메뉴-항목" onclick="화면전환('대화방화면', this)">💬 학급 대화방</li>
+        <li class="메뉴-항목" onclick="화면전환('달력화면', this)">📆 학사 일정</li>
+        <li class="메뉴-항목" onclick="화면전환('부가기능화면', this)">⭐ 학급 도구</li>
+      </ul>
+    </div>
+    <div class="하단-설정">
+      <div class="메뉴-항목" onclick="화면전환('내정보화면', this)">👤 내 정보</div>
+      <div class="메뉴-항목" onclick="화면전환('설정화면', this)">⚙️ 환경 설정</div>
+    </div>
+  </aside>
+
+  <!-- 본문 영역 -->
+  <main class="본문-영역">
+    <!-- 상단 헤더 -->
+    <header class="상단-헤더">
+      <h2 class="현재-화면-제목" id="화면제목">첫 화면</h2>
+      <div class="헤더-우측-도구">
+        <button class="버튼 버튼-테두리" onclick="다크모드토글()">🌙 야간 모드</button>
+        <span style="font-weight: 600; font-size: 14px;">2026학년도 정왕고 1학년 5반</span>
+      </div>
+    </header>
+
+    <!-- 콘텐츠 본문 -->
+    <div class="콘텐츠-본문">
+
+      <!-- 1. 첫 화면 -->
+      <section id="첫화면" class="화면 활성화">
+        <div class="그리드-레이아웃">
+          <div class="카드">
+            <div class="카드-제목">📅 오늘 시간표 <span>수요일</span></div>
+            <div class="목록-항목"><span>1교시</span> <strong>국어</strong></div>
+            <div class="목록-항목"><span>2교시</span> <strong>수학</strong></div>
+            <div class="목록-항목"><span>3교시</span> <strong>영어</strong></div>
+            <div class="목록-항목"><span>4교시</span> <strong>한국사</strong></div>
+            <div class="목록-항목"><span>5교시</span> <strong>통합과학</strong></div>
+            <div class="목록-항목"><span>6교시</span> <strong>체육</strong></div>
+            <div class="목록-항목"><span>7교시</span> <strong>자율활동</strong></div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">🍱 오늘의 정왕고 급식 <span>중식</span></div>
+            <p style="margin-bottom: 12px; color: var(--보조글자색); font-size: 13px;">알레르기 정보는 상세 화면에서 확인하세요.</p>
+            <div class="목록-항목">🌾 발아현미밥</div>
+            <div class="목록-항목">🍲 쇠고기미역국</div>
+            <div class="목록-항목">🍗 찹쌀탕수육 (달콤소스)</div>
+            <div class="목록-항목">🥗 오이생채</div>
+            <div class="목록-항목">🥬 포기김치</div>
+            <div class="목록-항목">🧃 유기농 청포도 에이드</div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">🎯 다가오는 수행평가 & 과제</div>
+            <div class="목록-항목">
+              <div>
+                <strong>통합과학 실험 보고서</strong>
+                <div style="font-size: 12px; color: var(--보조글자색);">제출일: 8월 21일(금)</div>
+              </div>
+              <span class="뱃지 뱃지-빨강">남은 날짜 2일</span>
+            </div>
+            <div class="목록-항목">
+              <div>
+                <strong>국어 자유 주제 발표</strong>
+                <div style="font-size: 12px; color: var(--보조글자색);">발표일: 8월 25일(화)</div>
+              </div>
+              <span class="뱃지 뱃지-노랑">남은 날짜 6일</span>
+            </div>
+            <div class="목록-항목">
+              <div>
+                <strong>수학 학습지 5쪽 풀이</strong>
+                <div style="font-size: 12px; color: var(--보조글자색);">제출일: 8월 28일(금)</div>
+              </div>
+              <span class="뱃지 뱃지-파랑">남은 날짜 9일</span>
+            </div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">📢 최근 학급 공지</div>
+            <div class="목록-항목">
+              <div>
+                <strong>[중요] 이번 주 금요일 동아리 활동 안내</strong>
+                <div style="font-size: 12px; color: var(--보조글자색);">작성자: 담임선생님 · 2시간 전</div>
+              </div>
+            </div>
+            <div class="목록-항목">
+              <div>
+                <strong>2026학년도 2학기 학급 반장 선거 결과</strong>
+                <div style="font-size: 12px; color: var(--보조글자색);">작성자: 반장 김민준 · 어제</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">🎂 오늘 생일인 친구</div>
+            <div style="text-align: center; padding: 20px 0;">
+              <p style="font-size: 18px; font-weight: 700;">🎉 1학년 5반 14번 박지민 🎉</p>
+              <p style="margin-top: 8px; color: var(--보조글자색); font-size: 14px;">지민이의 생일을 모두 축하해 주세요!</p>
+              <button class="버튼" style="margin-top: 12px;" onclick="alert('축하 메시지가 전송되었습니다!')">👏 축하 마음 보내기</button>
+            </div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">🧹 이번 주 청소 당번</div>
+            <div class="목록-항목"><span>1구역 (교실 칠판/바닥)</span> <strong>김민준, 박지민</strong></div>
+            <div class="목록-항목"><span>2구역 (복도/계단)</span> <strong>이서연, 최현우</strong></div>
+            <div class="목록-항목"><span>3구역 (분리수거)</span> <strong>정예은, 강도현</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 시간표 화면 -->
+      <section id="시간표화면" class="화면">
+        <div class="카드">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>2026학년도 2학기 정규 시간표</h3>
+            <button class="버튼 버튼-테두리" onclick="alert('시험 기간 시간표 모드로 전환됩니다.')">✏️ 시험 기간 시간표 보기</button>
+          </div>
+          <table class="시간표-테이블">
+            <thead>
+              <tr>
+                <th>교시</th>
+                <th>월요일</th>
+                <th>화요일</th>
+                <th>수요일</th>
+                <th>목요일</th>
+                <th>금요일</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1교시</td>
+                <td>국어<span class="담당-교사">김선생님</span></td>
+                <td>수학<span class="담당-교사">이선생님</span></td>
+                <td>국어<span class="담당-교사">김선생님</span></td>
+                <td>영어<span class="담당-교사">박선생님</span></td>
+                <td>통합사회<span class="담당-교사">최선생님</span></td>
+              </tr>
+              <tr>
+                <td>2교시</td>
+                <td>수학<span class="담당-교사">이선생님</span></td>
+                <td>영어<span class="담당-교사">박선생님</span></td>
+                <td>수학<span class="담당-교사">이선생님</span></td>
+                <td>통합과학<span class="담당-교사">정선생님</span></td>
+                <td>국어<span class="담당-교사">김선생님</span></td>
+              </tr>
+              <tr>
+                <td>3교시</td>
+                <td>영어<span class="담당-교사">박선생님</span></td>
+                <td>통합과학<span class="담당-교사">정선생님</span></td>
+                <td>영어<span class="담당-교사">박선생님</span></td>
+                <td>국어<span class="담당-교사">김선생님</span></td>
+                <td>수학<span class="담당-교사">이선생님</span></td>
+              </tr>
+              <tr>
+                <td>4교시</td>
+                <td>체육<span class="담당-교사">강선생님</span></td>
+                <td>통합사회<span class="담당-교사">최선생님</span></td>
+                <td>한국사<span class="담당-교사">윤선생님</span></td>
+                <td>수학<span class="담당-교사">이선생님</span></td>
+                <td>음악<span class="담당-교사">한선생님</span></td>
+              </tr>
+              <tr>
+                <td>5교시</td>
+                <td>통합과학<span class="담당-교사">정선생님</span></td>
+                <td>국어<span class="담당-교사">김선생님</span></td>
+                <td>통합과학<span class="담당-교사">정선생님</span></td>
+                <td>체육<span class="담당-교사">강선생님</span></td>
+                <td>동아리</td>
+              </tr>
+              <tr>
+                <td>6교시</td>
+                <td>한국사<span class="담당-교사">윤선생님</span></td>
+                <td>미술<span class="담당-교사">조선생님</span></td>
+                <td>체육<span class="담당-교사">강선생님</span></td>
+                <td>한국사<span class="담당-교사">윤선생님</span></td>
+                <td>동아리</td>
+              </tr>
+              <tr>
+                <td>7교시</td>
+                <td>자율<span class="담당-교사">담임선생님</span></td>
+                <td>미술<span class="담당-교사">조선생님</span></td>
+                <td>자율<span class="담당-교사">담임선생님</span></td>
+                <td>진로<span class="담당-교사">임선생님</span></td>
+                <td>자치<span class="담당-교사">담임선생님</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 과제 화면 -->
+      <section id="과제화면" class="화면">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3>제출해야 할 과제 목록</h3>
+          <button class="버튼" onclick="alert('과제 등록 모달이 열립니다.')">+ 새 과제 등록</button>
+        </div>
+        <div class="그리드-레이아웃">
+          <div class="카드">
+            <div class="카드-제목">
+              <span>[수학] 2단원 연습문제 풀이</span>
+              <span class="뱃지 뱃지-파랑">제출 전</span>
+            </div>
+            <p style="margin: 10px 0; font-size: 14px;">교과서 45쪽부터 50쪽까지 풀어서 사진 촬영 후 업로드하세요.</p>
+            <div style="font-size: 12px; color: var(--보조글자색); margin-bottom: 12px;">제출기한: 2026년 8월 28일 까지</div>
+            <div style="display: flex; gap: 8px;">
+              <button class="버튼" style="flex:1;">제출하기</button>
+              <button class="버튼 버튼-테두리">💬 댓글 (3)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 수행평가 화면 -->
+      <section id="수행평가화면" class="화면">
+        <div class="카드">
+          <div class="카드-제목">🎯 2학기 수행평가 일정 및 준비물</div>
+          <div class="목록-항목" style="padding: 16px 0;">
+            <div>
+              <strong style="font-size: 16px;">[통합과학] 탐구 실험 보고서 작성</strong>
+              <p style="font-size: 13px; color: var(--보조글자색); margin-top: 4px;">준비물: 실험용 장갑, 보고서 양식지, 볼펜</p>
+              <p style="font-size: 12px; color: var(--주색상); margin-top: 2px;">평가 비율: 20%</p>
+            </div>
+            <span class="뱃지 뱃지-빨강" style="font-size: 14px; padding: 6px 12px;">남은 날짜 2일</span>
+          </div>
+          <div class="목록-항목" style="padding: 16px 0;">
+            <div>
+              <strong style="font-size: 16px;">[국어] 현대시 자유 해석 발표</strong>
+              <p style="font-size: 13px; color: var(--보조글자색); margin-top: 4px;">준비물: 발표 자료 인쇄본, 시집</p>
+              <p style="font-size: 12px; color: var(--주색상); margin-top: 2px;">평가 비율: 15%</p>
+            </div>
+            <span class="뱃지 뱃지-노랑" style="font-size: 14px; padding: 6px 12px;">남은 날짜 6일</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 급식 화면 -->
+      <section id="급식화면" class="화면">
+        <div class="카드" style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>🏫 시흥 정왕고등학교 급식 정보</h3>
+            <span class="뱃지 뱃지-파랑">나이스 자동 연동됨</span>
+          </div>
+        </div>
+        <div class="그리드-레이아웃">
+          <div class="카드">
+            <div class="카드-제목">오늘 식단 <span>8월 19일 (수)</span></div>
+            <ul style="list-style: none; line-height: 2;">
+              <li>🌾 발아현미밥</li>
+              <li>🍲 쇠고기미역국 (알레르기: 5, 6, 16)</li>
+              <li>🍗 찹쌀탕수육 (알레르기: 1, 5, 6, 10, 12)</li>
+              <li>🥗 오이생채</li>
+              <li>🥬 포기김치 (알레르기: 9)</li>
+              <li>🧃 유기농 청포도 에이드</li>
+            </ul>
+            <div style="margin-top: 15px; border-top: 1px solid var(--테두리); padding-top: 10px;">
+              <span>오늘 급식 만족도: ⭐️⭐️⭐️⭐️⭐️ (4.8)</span>
+            </div>
+          </div>
+          <div class="카드">
+            <div class="카드-제목">내일 식단 <span>8월 20일 (목)</span></div>
+            <ul style="list-style: none; line-height: 2;">
+              <li>🌾 차수수밥</li>
+              <li>🍲 얼큰 닭개장</li>
+              <li>🐟 가자미 양념구이</li>
+              <li>🍳 계란말이</li>
+              <li>🥬 깍두기</li>
+              <li>🍉 수박</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 생일 화면 -->
+      <section id="생일화면" class="화면">
+        <div class="카드">
+          <div class="카드-제목">🎂 8월 학급 생일 달력</div>
+          <div class="목록-항목">
+            <span>8월 19일</span>
+            <strong>14번 박지민 🎉 (오늘!)</strong>
+          </div>
+          <div class="목록-항목">
+            <span>8월 27일</span>
+            <strong>03번 김도윤</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 공지 화면 -->
+      <section id="공지화면" class="화면">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <input type="text" class="입력칸" placeholder="공지사항 검색..." style="max-width: 300px;">
+          <button class="버튼" onclick="alert('글쓰기 화면으로 이동합니다.')">✏️ 새 공지 작성</button>
+        </div>
+        <div class="카드">
+          <div class="목록-항목" style="padding: 16px 0;">
+            <div>
+              <strong style="font-size: 16px;">[중요] 이번 주 금요일 동아리 활동 장소 변경 안내</strong>
+              <div style="font-size: 12px; color: var(--보조글자색); margin-top: 4px;">작성자: 담임선생님 · 2026-08-19 14:20</div>
+            </div>
+            <button class="버튼 버튼-테두리">읽기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. 학급 대화방 화면 -->
+      <section id="대화방화면" class="화면">
+        <div class="대화방-컨테이너">
+          <div style="padding: 16px; border-bottom: 1px solid var(--테두리); font-weight: 700;">
+            💬 1학년 5반 전체 대화방 (28명 참여 중)
+          </div>
+          <div class="대화-내역" id="대화내역">
+            <div class="말풍선 말풍선-상대">
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 2px;">김민준 (01번)</div>
+              오늘 과학 수행평가 준비물 다 챙겼어?
+            </div>
+            <div class="말풍선 말풍선-상대">
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 2px;">이서연 (18번)</div>
+              실험용 장갑 교실 뒤함에 여분 있대!
+            </div>
+            <div class="말풍선 말풍선-나">
+              고마워! 확인했어 👍
+            </div>
+          </div>
+          <div class="대화-입력창">
+            <input type="text" class="입력칸" id="대화입력" placeholder="메시지를 입력하세요..." onkeypress="if(event.key==='Enter') 메시지전송()">
+            <button class="버튼" onclick="메시지전송()">전송</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. 학사 일정 달력 -->
+      <section id="달력화면" class="화면">
+        <div class="카드">
+          <div class="카드-제목">📆 2026년 8월 주요 학사 일정</div>
+          <div class="목록-항목"><span>8월 17일</span> <strong>2학기 개학식</strong></div>
+          <div class="목록-항목"><span>8월 21일</span> <strong>동아리 활동의 날</strong></div>
+          <div class="목록-항목"><span>8월 31일</span> <strong>학생자치회 총회</strong></div>
+          <div class="목록-항목"><span>10월 15일 ~ 18일</span> <strong style="color: var(--포인트-빨강);">2학기 중간고사</strong></div>
+        </div>
+      </section>
+
+      <!-- 10. 부가 기능 화면 -->
+      <section id="부가기능화면" class="화면">
+        <div class="그리드-레이아웃">
+          <div class="카드">
+            <div class="카드-제목">🗳️ 진행 중인 학급 투표</div>
+            <p style="font-weight: 600; margin-bottom: 10px;">2학기 학급 단체 티셔츠 색상 정하기</p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button class="버튼 버튼-테두리" style="text-align: left;" onclick="alert('투표가 완료되었습니다.')">1. 네이비 (12표)</button>
+              <button class="버튼 버튼-테두리" style="text-align: left;" onclick="alert('투표가 완료되었습니다.')">2. 흰색 (8표)</button>
+              <button class="버튼 버튼-테두리" style="text-align: left;" onclick="alert('투표가 완료되었습니다.')">3. 연보라 (5표)</button>
+            </div>
+          </div>
+          <div class="카드">
+            <div class="카드-제목">📁 학급 자료실</div>
+            <div class="목록-항목">
+              <span>📄 2학기_학습가이드.pdf</span>
+              <button class="버튼 버튼-테두리">다운로드</button>
+            </div>
+            <div class="목록-항목">
+              <span>🖼️ 현장체험학습_신청서.jpg</span>
+              <button class="버튼 버튼-테두리">다운로드</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. 내 정보 화면 -->
+      <section id="내정보화면" class="화면">
+        <div class="카드" style="max-width: 500px; margin: 0 auto;">
+          <div class="카드-제목">👤 내 프로필 정보</div>
+          <div style="text-align: center; padding: 20px 0;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background-color: var(--주색상-연함); color: var(--주색상); display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px auto; font-weight: 700;">홍</div>
+            <h3>홍길동</h3>
+            <p style="color: var(--보조글자색); margin-top: 4px;">정왕고등학교 1학년 5반 15번</p>
+          </div>
+          <div class="목록-항목"><span>작성한 게시글</span> <strong>3개</strong></div>
+          <div class="목록-항목"><span>받은 좋아요 수</span> <strong>12개</strong></div>
+          <button class="버튼" style="width: 100%; margin-top: 15px;">프로필 수정하기</button>
+        </div>
+      </section>
+
+      <!-- 12. 설정 화면 -->
+      <section id="설정화면" class="화면">
+        <div class="카드" style="max-width: 600px; margin: 0 auto;">
+          <div class="카드-제목">⚙️ 앱 환경 설정</div>
+          <div class="목록-항목">
+            <span>과제 하루 전 푸시 알림</span>
+            <input type="checkbox" checked style="width: 20px; height: 20px;">
+          </div>
+          <div class="목록-항목">
+            <span>수행평가 하루 전 푸시 알림</span>
+            <input type="checkbox" checked style="width: 20px; height: 20px;">
+          </div>
+          <div class="목록-항목">
+            <span>생일 당일 알림</span>
+            <input type="checkbox" checked style="width: 20px; height: 20px;">
+          </div>
+          <div class="목록-항목">
+            <span>학급 공지사항 등록 알림</span>
+            <input type="checkbox" checked style="width: 20px; height: 20px;">
+          </div>
+          <button class="버튼 버튼-테두리" style="width: 100%; margin-top: 20px; color: var(--포인트-빨강); border-color: var(--포인트-빨강);" onclick="alert('로그아웃 되었습니다.')">로그아웃</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 자바스크립트 제어 코드 -->
+  <script>
+    // 화면 전환 함수
+    function 화면전환(화면아이디, 메뉴요소) {
+      // 모든 화면 숨기기
+      const 모든화면 = document.querySelectorAll('.화면');
+      모든화면.forEach(화면 => 화면.classList.remove('활성화'));
+
+      // 선택한 화면 표시
+      document.getElementById(화면아이디).classList.add('활성화');
+
+      // 메뉴 활성화 스타일 변경
+      if (메뉴요소) {
+        const 모든메뉴 = document.querySelectorAll('.메뉴-항목');
+        모든메뉴.forEach(메뉴 => 메뉴.classList.remove('활성화'));
+        메뉴요소.classList.add('활성화');
+
+        // 상단 제목 변경
+        const 제목텍스트 = 메뉴요소.textContent.replace(/^[^\s]+\s/, '');
+        document.getElementById('화면제목').textContent = 제목텍스트;
+      }
+    }
+
+    // 야간 모드 토글
+    function 다크모드토글() {
+      const 현재테마 = document.body.getAttribute('data-theme');
+      if (현재테마 === 'dark') {
+        document.body.removeAttribute('data-theme');
+      } else {
+        document.body.setAttribute('data-theme', 'dark');
+      }
+    }
+
+    // 대화방 메시지 전송 기능
+    function 메시지전송() {
+      const 입력창 = document.getElementById('대화입력');
+      const 내용 = 입력창.value.trim();
+      if (내용 === '') return;
+
+      const 대화내역 = document.getElementById('대화내역');
+      const 새말풍선 = document.createElement('div');
+      새말풍선.className = '말풍선 말풍선-나';
+      새말풍선.textContent = 내용;
+
+      대화내역.appendChild(새말풍선);
+      입력창.value = '';
+      대화내역.scrollTop = 대화내역.scrollHeight;
+    }
+  </script>
+</body>
+</html>
